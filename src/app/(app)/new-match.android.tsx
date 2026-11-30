@@ -228,15 +228,6 @@ export default function NewMatchAndroid() {
         notes: notes.trim(),
       });
 
-      sendLocalNotification({
-        title: 'Partida Registrada! ⚽',
-        body: `Os dados e foto do atleta ${playerName.trim()} foram salvos com sucesso!`,
-        channelId: 'matches',
-        data: { playerName: playerName.trim() },
-      }).catch((err) => {
-        console.warn('[NewMatchAndroid] Falha ao disparar notificação:', err);
-      });
-
       showCustomAlert('Sucesso!', 'Dados do jogador e foto salvos no banco de dados SQLite!', [
         {
           text: 'OK',

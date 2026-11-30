@@ -1,5 +1,8 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+
+const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 export interface ChannelConfig {
   id: string;
@@ -17,7 +20,7 @@ export interface ChannelConfig {
  * No iOS ou Web, a chamada é ignorada de forma segura.
  */
 export async function createNotificationChannel(config: ChannelConfig): Promise<Notifications.NotificationChannel | null> {
-  if (Platform.OS !== 'android') {
+  if (Platform.OS !== 'android' || isExpoGo) {
     return null;
   }
 
@@ -58,7 +61,7 @@ export async function createNotificationChannel(config: ChannelConfig): Promise<
  * Configura os canais padrão utilizados pelo FutFoto no Android.
  */
 export async function setupDefaultChannels(): Promise<void> {
-  if (Platform.OS !== 'android') {
+  if (Platform.OS !== 'android' || isExpoGo) {
     return;
   }
 

@@ -1,5 +1,6 @@
-import { setupNotificationHandler } from './handler';
+﻿import { setupNotificationHandler } from './handler';
 import { setupDefaultChannels, createNotificationChannel } from './channel';
+import { startPeriodicNotification } from './schedule';
 import { requestNotificationPermission, hasNotificationPermission } from './permission';
 
 export * from './channel';
@@ -22,8 +23,12 @@ export async function initNotifications(autoRequestPermission: boolean = false):
 
   // 3. Solicita permissão se solicitado
   if (autoRequestPermission) {
-    return await requestNotificationPermission();
+    const granted = await requestNotificationPermission();
+    if (granted) await startPeriodicNotification(60);
+    return granted;
   }
 
   return await hasNotificationPermission();
 }
+
+

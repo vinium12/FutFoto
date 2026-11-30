@@ -1,5 +1,8 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+
+const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 export interface SendNotificationParams {
   title: string;
@@ -41,7 +44,7 @@ export async function sendLocalNotification({
         body,
         data,
         sound: 'default',
-        ...(Platform.OS === 'android' ? { channelId } : {}),
+        ...(Platform.OS === 'android' && !isExpoGo ? { channelId } : {}),
       },
       trigger,
     });
@@ -75,4 +78,44 @@ export async function cancelAllNotifications(): Promise<void> {
   } catch (error) {
     console.error('[Notifications] Erro ao cancelar todas as notificações:', error);
   }
+}
+
+const PERIODIC_ID = 'futfoto-periodic';
+
+/**
+ * Agenda uma notificação local que se repete periodicamente (padrao: 60s).
+ * Usa identificador fixo, entao chamadas repetidas nao duplicam.
+ * Obs: no Android o intervalo minimo para repeticao e 60 segundos.
+ */
+export async function startPeriodicNotification(
+  intervalSeconds: number = 60,
+  title: string = 'FutFoto ⚽',
+  body: string = 'Lembrete periódico do FutFoto.',
+  channelId: string = 'matches'
+): Promise<void> {
+  if (Platform.OS === 'web') return;
+  try {
+    await Notifications.cancelScheduledNotificationAsync(PERIODIC_ID).catch(() => {});
+    await Notifications.scheduleNotificationAsync({
+      identifier: PERIODIC_ID,
+      content: {
+        title,
+        body,
+        sound: 'default',
+        ...(Platform.OS === 'android' && !isExpoGo ? { channelId } : {}),
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: Math.max(60, intervalSeconds),
+        repeats: true,
+      },
+    });
+  } catch (error) {
+    console.error('[Notifications] Erro ao agendar notificação periódica:', error);
+  }
+}
+
+export async function stopPeriodicNotification(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await Notifications.cancelScheduledNotificationAsync(PERIODIC_ID).catch(() => {});
 }
